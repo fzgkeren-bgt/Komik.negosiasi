@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Komik: Negosiasi Sepatu Bola</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Comic Neue', cursive;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+        }
+        
+        .comic-font {
+            font-family: 'Bangers', cursive;
+            letter-spacing: 2px;
+        }
+        
+        .panel {
+            background: white;
+            border: 4px solid #000;
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .panel:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 12px 12px 0px rgba(0,0,0,0.4);
+            z-index: 10;
+        }
+        
+        .speech-bubble {
+            background: white;
+            border: 3px solid #000;
+            border-radius: 20px;
+            padding: 12px;
+            position: relative;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+            font-weight: bold;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+        
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 30px;
+            border-width: 15px 15px 0;
+            border-style: solid;
+            border-color: #000 transparent;
+        }
+        
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -11px;
+            left: 33px;
+            border-width: 12px 12px 0;
+            border-style: solid;
+            border-color: white transparent;
+            z-index: 1;
+        }
+        
+        .bubble-right::after {
+            left: auto;
+            right: 30px;
+        }
+        
+        .bubble-right::before {
+            left: auto;
+            right: 33px;
+        }
+        
+        .character-pembeli {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .character-penjual {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .emoji-face {
+            font-size: 3rem;
+            filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.3));
+        }
+        
+        .price-tag {
+            background: #ffd700;
+            border: 3px solid #000;
+            transform: rotate(-5deg);
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: rotate(-5deg) scale(1); }
+            50% { transform: rotate(-5deg) scale(1.05); }
+        }
+        
+        .action-lines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255,215,0,0.1) 10px,
+                rgba(255,215,0,0.1) 20px
+            );
+            pointer-events: none;
+        }
+        
+        .shake:hover {
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .zigzag {
+            background: linear-gradient(135deg, #ff6b6b 25%, transparent 25%) -50px 0,
+                        linear-gradient(225deg, #ff6b6b 25%, transparent 25%) -50px 0,
+                        linear-gradient(315deg, #ff6b6b 25%, transparent 25%),
+                        linear-gradient(45deg, #ff6b6b 25%, transparent 25%);
+            background-size: 40px 40px;
+            background-color: #ffe66d;
+        }
+        
+        .scene-number {
+            background: #000;
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Bangers', cursive;
+            font-size: 1.2rem;
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            border: 3px solid #fff;
+            box-shadow: 3px 3px 0px rgba(0,0,0,0.5);
+            z-index: 20;
+        }
+        
+        .deal-stamp {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg) scale(0);
+            background: #00c853;
+            color: white;
+            border: 5px solid #000;
+            padding: 20px 40px;
+            font-family: 'Bangers', cursive;
+            font-size: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 100;
+            animation: stampIn 0.5s ease-out 1s forwards;
+            pointer-events: none;
+        }
+        
+        @keyframes stampIn {
+            to {
+                transform: translate(-50%, -50%) rotate(-15deg) scale(1);
+            }
+        }
+        
+        .shoe-icon {
+            font-size: 4rem;
+            filter: drop-shadow(4px 4px 0px rgba(0,0,0,0.3));
+            transition: transform 0.3s;
+        }
+        
+        .shoe-icon:hover {
+            transform: rotate(10deg) scale(1.1);
+        }
+        
+        .negotiation-arrow {
+            font-size: 2rem;
+            color: #ff6b6b;
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .price-drop {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 0.8em;
+        }
+        
+        .price-final {
+            color: #00c853;
+            font-size: 1.3em;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Header -->
+    <header class="text-center mb-12 relative">
+        <h1 class="comic-font text-5xl md:text-7xl text-white mb-4 drop-shadow-[4px_4px_0_#000]">
+            NEGOSIASI <span class="text-yellow-400">SEPATU BOLA</span>
+        </h1>
+        <p class="text-xl text-blue-100 font-bold">Dari Rp450.000 ke Rp420.000 • Strategi Win-Win</p>
+    </header>
+
+    <!-- Comic Grid -->
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+
+        <!-- Panel 1: Pembuka -->
+        <div class="panel rounded-xl p-6 min-h-[300px] flex flex-col justify-between bg-gradient-to-br from-blue-50 to-purple-50">
+            <div class="scene-number">1</div>
+            <div class="flex justify-between items-start mb-4">
+                <div class="w-20 h-20 rounded-full character-pembeli border-4 border-black flex items-center justify-center float">
+                    <span class="emoji-face">👦</span>
+                </div>
+                <div class="speech-bubble flex-1 ml-4 bg-blue-100">
+                    <p>"Selamat sore, Kak. Saya ingin melihat sepatu bola yang ini, <span class="text-blue-600">ukuran 40</span> ada?"</p>
+                </div>
+            </div>
+            
+            <div class="flex justify-center my-4">
+                <div class="shoe-icon">👟</div>
+            </div>
+            
+            <div class="flex justify-between items-end">
+                <div class="speech-bubble flex-1 mr-4 bg-pink-100 bubble-right text-right">
+                    <p>"Selamat sore. Ada, ini ukuran 40. <span class="text-pink-600">Silakan dicoba dulu.</span>"</p>
+                </div>
+                <div class="w-20 h-20 rounded-full character-penjual border-4 border-black flex items-center justify-center float" style="animation-delay: 0.5s;">
+                    <span class="emoji-face">👨‍💼</span>
+                </div>
+            </div>
+            <div class="text-center mt-2 text-sm font-bold text-gray-500">TOKO SPORT JAYA</div>
+        </div>
+
+        <!-- Panel 2: Mencoba -->
+        <div class="panel rounded-xl p-6 min-h-[300px] bg-gradient-to-br from-green-50 to-yellow-50 relative overflow-hidden">
+            <div class="scene-number">2</div>
+            <div class="action-lines"></div>
+            
+            <div class="relative z-10 flex flex-col items-center justify-center h-full">
+                <div class="flex items-center space-x-4 mb-6">
+                    <div class="w-16 h-16 rounded-full character-pembeli border-4 border-black flex items-center justify-center shake">
+                        <span class="text-3xl">👟</span>
+                    </div>
+                    <div class="text-4xl">✨</div>
+                    <div class="speech-bubble bg-white max-w-[200px]">
+                        <p>"Sepatunya <span class="text-green-600 font-bold">pas dan nyaman!</span>"</p>
+                    </div>
+                </div>
+                
+                <div class="bg-white border-4 border-black rounded-xl p-4 transform rotate-2 shadow-lg">
+                    <p class="comic-font text-2xl text-center text-gray-800">COBA SEPATU</p>
+                    <p class="text-center text-sm font-bold text-gray-600 mt-2">Ukuran 40 • Fit Perfect</p>
+                </div>
+                
+                <div class="mt-4 flex space-x-2">
+                    <span class="text-2xl animate-bounce">👍</span>
+                    <span class="text-2xl animate-bounce" style="animation-delay: 0.2s">⚽</span>
+                    <span class="text-2xl animate-bounce" style="animation-delay: 0.4s">👍</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel 3: Penawaran Awal -->
+        <div class="panel rounded-xl p-6 min-h-[300px] bg-gradient-to-br from-red-50 to-orange-50">
+            <div class="scene-number">3</div>
+            
+            <div class="flex flex-col items-center">
+                <div class="price-tag px-6 py-3 rounded-xl mb-6">
+                    <p class="comic-font text-3xl text-black">Rp450.000</p>
+                </div>
+                
+                <div class="flex justify-between w-full items-center">
+                    <div class="w-16 h-16 rounded-full character-penjual border-4 border-black flex items-center justify-center">
+                        <span class="text-3xl">💬</span>
+                    </div>
+                    
+                    <div class="speech-bubble bg-yellow-100 flex-1 mx-4 text-center">
+                        <p class="text-lg">"Harga sepatu itu <span class="text-red-600 font-bold text-xl">Rp450.000</span>"</p>
+                    </div>
+                    
+                    <div class="w-16 h-16 rounded-full character-pembeli border-4 border-black flex items-center justify-center">
+                        <span class="text-3xl">🤔</span>
+                    </div>
+                </div>
+                
+                <div class="mt-6 bg-black text-white px-4 py-2 rounded-full comic-font text-lg">
+                    ANCHOR PRICE TERTANAM!
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel 4: Negosiasi -->
+        <div class="panel rounded-xl p-6 min-h-[300px] bg-gradient-to-br from-purple-50 to-pink-50 relative">
+            <div class="scene-number">4</div>
+            <div class="zigzag absolute top-0 right-0 w-32 h-32 opacity-20 rounded-bl-full"></div>
+            
+            <div class="relative z-10">
+                <div class="flex items-center mb-4">
+                    <div class="w-14 h-14 rounded-full character-pembeli border-4 border-black flex items-center justify-center mr-3">
+                        <span class="text-2xl">🙏</span>
+                    </div>
+                    <div class="speech-bubble bg-blue-100 flex-1">
+                        <p>"Boleh kurang tidak, Kak? Kalau <span class="text-blue-700 font-bold">Rp410.000</span> bagaimana?"</p>
+                    </div>
+                </div>
+                
+                <div class="flex justify-center my-2">
+                    <span class="negotiation-arrow">↕️</span>
+                </div>
+                
+                <div class="flex items-center justify-end">
+                    <div class="speech-bubble bg-pink-100 flex-1 mr-3 bubble-right text-right">
+                        <p>"Sudah harga promo, tapi saya bisa beri <span class="text-pink-700 font-bold">Rp430.000</span>"</p>
+                    </div>
+                    <div class="w-14 h-14 rounded-full character-penjual border-4 border-black flex items-center justify-center">
+                        <span class="text-2xl">🤝</span>
+                    </div>
+                </div>
+                
+                <div class="mt-4 bg-white border-2 border-black rounded-lg p-2 text-center">
+                    <p class="text-sm font-bold text-gray-600">Counter Offer: 450k → 430k <span class="text-green-600">(Hemat 20k)</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel 5: Deal Making -->
+        <div class="panel rounded-xl p-6 min-h-[300px] bg-gradient-to-br from-yellow-50 to-green-50 md:col-span-2 relative overflow-hidden">
+            <div class="scene-number">5</div>
+            
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-yellow-200/30 via-transparent to-transparent"></div>
+            
+            <div class="relative z-10 flex flex-col md:flex-row items-center justify-around h-full">
+                <div class="flex flex-col items-center mb-4 md:mb-0">
+                    <div class="w-20 h-20 rounded-full character-pembeli border-4 border-black flex items-center justify-center mb-2 float">
+                        <span class="text-4xl">💪</span>
+                    </div>
+                    <div class="speech-bubble bg-blue-100 max-w-[250px]">
+                        <p>"Kalau <span class="text-blue-800 font-bold text-xl">Rp420.000</span> saja bisa, Kak? <span class="text-green-600">Saya langsung beli sekarang!</span>"</p>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col items-center">
+                    <div class="bg-white border-4 border-black rounded-2xl p-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,0.2)] transform hover:scale-105 transition-transform">
+                        <h3 class="comic-font text-2xl text-center mb-3">FINAL OFFER</h3>
+                        <div class="text-center">
+                            <p class="price-drop comic-font text-xl">Rp450.000</p>
+                            <p class="price-final comic-font text-4xl my-2">Rp420.000</p>
+                            <p class="text-sm font-bold text-green-600 bg-green-100 px-3 py-1 rounded-full inline-block">HEMAT 30RB!</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col items-center mt-4 md:mt-0">
+                    <div class="speech-bubble bg-pink-100 max-w-[250px] bubble-right mb-2">
+                        <p>"Baiklah, karena kamu <span class="text-pink-800 font-bold">serius</span>, saya beri Rp420.000!"</p>
+                    </div>
+                    <div class="w-20 h-20 rounded-full character-penjual border-4 border-black flex items-center justify-center float" style="animation-delay: 0.3s;">
+                        <span class="text-4xl">✅</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="deal-stamp">DEAL!</div>
+        </div>
+
+        <!-- Panel 6: Closing -->
+        <div class="panel rounded-xl p-6 min-h-[250px] bg-gradient-to-br from-indigo-50 to-blue-50 md:col-span-2">
+            <div class="scene-number">6</div>
+            
+            <div class="flex flex-col md:flex-row items-center justify-center h-full space-y-4 md:space-y-0 md:space-x-8">
+                <div class="flex items-center space-x-4 bg-white border-4 border-black rounded-xl p-4 shadow-lg transform -rotate-2">
+                    <span class="text-4xl">🤝</span>
+                    <div>
+                        <p class="font-bold text-lg">"Saya setuju. Saya beli sepatu ini!"</p>
+                        <p class="text-sm text-gray-600">- Pembeli</p>
+                    </div>
+                </div>
+                
+                <div class="text-4xl animate-pulse">✨</div>
+                
+                <div class="flex items-center space-x-4 bg-white border-4 border-black rounded-xl p-4 shadow-lg transform rotate-2">
+                    <div class="text-right">
+                        <p class="font-bold text-lg">"Semoga nyaman dipakai bermain bola!"</p>
+                        <p class="text-sm text-gray-600">- Penjual</p>
+                    </div>
+                    <span class="text-4xl">⚽</span>
+                </div>
+            </div>
+            
+            <div class="text-center mt-6">
+                <span class="inline-block bg-black text-white px-6 py-2 rounded-full comic-font text-xl">
+                    WIN-WIN SOLUTION • TAMAT
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Analysis Section -->
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl border-4 border-black p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,0.3)] mb-12">
+        <h2 class="comic-font text-3xl text-center mb-6 text-gray-800">📊 Analisis Teknik Negosiasi</h2>
+        
+        <div class="grid md:grid-cols-3 gap-6">
+            <div class="bg-blue-50 border-3 border-blue-200 rounded-xl p-4 border-2">
+                <div class="text-3xl mb-2">🎯</div>
+                <h3 class="font-bold text-blue-800 mb-2">Anchoring</h3>
+                <p class="text-sm text-gray-700">Penjual membuka dengan harga Rp450.000 sebagai anchor point. Pembeli menawar 40k lebih rendah untuk menciptakan range negosiasi.</p>
+            </div>
+            
+            <div class="bg-green-50 border-3 border-green-200 rounded-xl p-4 border-2">
+                <div class="text-3xl mb-2">💡</div>
+                <h3 class="font-bold text-green-800 mb-2">Commitment</h3>
+                <p class="text-sm text-gray-700">Pembeli menggunakan teknik "saya langsung beli sekarang" untuk menunjukkan keseriusan dan mempercepat keputusan.</p>
+            </div>
+            
+            <div class="bg-purple-50 border-3 border-purple-200 rounded-xl p-4 border-2">
+                <div class="text-3xl mb-2">🤝</div>
+                <h3 class="font-bold text-purple-800 mb-2">Konsep Win-Win</h3>
+                <p class="text-sm text-gray-700">Deal di Rp420.000: Pembeli hemat 30k, penjual tetap untung dan mendapat penjualan pasti.</p>
+            </div>
+        </div>
+        
+        <div class="mt-6 bg-yellow-50 border-2 border-yellow-400 rounded-xl p-4">
+            <h4 class="font-bold text-yellow-800 mb-2 flex items-center">
+                <span class="mr-2">💬</span> 
+                Poin Kunci Dialog:
+            </h4>
+            <ul class="space-y-2 text-sm text-gray-700">
+                <li class="flex items-start"><span class="mr-2">•</span> Pembeli selalu sopan menggunakan "Kak" (membangun rapport)</li>
+                <li class="flex items-start"><span class="mr-2">•</span> Negosiasi bertahap: 450k → 410k → 430k → 420k (konvergensi)</li>
+                <li class="flex items-start"><span class="mr-2">•</span
